@@ -1,0 +1,263 @@
+{
+  "name": "Page in wordpress",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9135dc69-d781-479d-804f-0c91cd8b6556",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/beta/wp-json/wp/v2/pages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"title\": \"Champi Hair Oil\",\n  \"status\": \"publish\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5af21ede-7e90-4e41-8ad8-69d63d219042",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "48x5Y0ao8BX46NnF",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{$json[\"link\"]}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        432,
+        0
+      ],
+      "id": "587d30f8-894f-4e91-b440-4620e09140ad",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1lfwZsnBYrmtGgNqHCBOYYKLZvw44muxYIWKp1RXu9V0",
+          "mode": "list",
+          "cachedResultName": "WP Pages",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lfwZsnBYrmtGgNqHCBOYYKLZvw44muxYIWKp1RXu9V0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lfwZsnBYrmtGgNqHCBOYYKLZvw44muxYIWKp1RXu9V0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{$node[\"HTTP Request\"].json[\"title\"][\"rendered\"]}}\n",
+            "URL": "={{$node[\"HTTP Request\"].json[\"link\"]}}\n",
+            "QR Code URL": "={{$json[\"webViewLink\"]}}\n"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "QR Code URL",
+              "displayName": "QR Code URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        0
+      ],
+      "id": "75881e0a-2886-4f3f-bc03-d8aa40660938",
+      "name": "Google Drive",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SCzHMi2pV1HGIbP5",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{$node[\"HTTP Request\"].json[\"title\"][\"rendered\"]}}.png",
+        "driveId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/1_-R8x8XOG5IT5a9C7ZWqUHtVPHg7LiZe",
+          "mode": "url"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1_-R8x8XOG5IT5a9C7ZWqUHtVPHg7LiZe",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        656,
+        0
+      ],
+      "id": "3caa5cd1-42f8-4220-91f0-effb18cbf184",
+      "name": "Upload QR",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "uxu76eZC0ImuvA1c",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "vadherdipak3@gmail.com",
+        "subject": "Solderma update",
+        "message": "=<div style=\"font-family:Arial; padding:20px;\">\n  <h2>New Page Created</h2>\n  <p style=\"font-size:20px;\"><b>Title:</b> {{$node[\"HTTP Request\"].json[\"title\"][\"rendered\"]}}</p>\n\n  <p>\n    <a href=\"{{$node[\"HTTP Request\"].json[\"link\"]}}\" \n       style=\"background:#4CAF50;color:#fff;padding:10px 15px;text-decoration:none;border-radius:5px;\">\n       View Page\n    </a>\n  </p>\n\n  <p style=\"margin:30px 0 0 0;\">\n    <a href=\"{{$node[\"Upload QR\"].json[\"webViewLink\"]}}\" \n       style=\"background:#FF9800;color:#fff;padding:10px 15px;text-decoration:none;border-radius:5px;\">\n       View QR Code\n    </a>\n  </p>\n</div>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "92fbf437-197e-44f4-842a-ca89ce23f82d",
+      "name": "Send a message",
+      "webhookId": "66dd7428-38a5-4806-acc8-1187873ddf4b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UTGKdqSWYlF9Bw6R",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Upload QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload QR": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f2d3fe1e-3cce-4337-bce4-0ed62a06ddf4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4354c1ff825f0a8bdf8784b3a80fbcfac2f058679300d67de924ba8ee1c7bf13"
+  },
+  "id": "YZoSEVHZ0L6X0H3E",
+  "tags": []
+}
